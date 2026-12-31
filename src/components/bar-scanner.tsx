@@ -68,6 +68,7 @@ type FailReason =
   | "offline"
   | "timeout"
   | "server"
+  | "limit"
   | "upload"
   | "few_frames"
   | "photo"
@@ -95,6 +96,7 @@ const FAILURES: Record<FailReason, { title: string; hint: string }> = {
   offline: { title: "No connection", hint: "Reconnect, then try again. Your capture is kept." },
   timeout: { title: "That took too long", hint: "The read timed out. Try again." },
   server: { title: "Could not read that one", hint: "Give it another go in a moment." },
+  limit: { title: "Daily scan limit reached", hint: "Log this set by hand. Scans reset at midnight UTC." },
   upload: { title: "Upload did not finish", hint: "Check your connection, then try again." },
   few_frames: { title: "Not enough of the set", hint: "Record a little longer with the bar in frame." },
   photo: { title: "Could not open that photo", hint: "Take another one." },
@@ -222,7 +224,7 @@ function postScan(
           usage: json.usage,
           attemptId: json.attemptId ?? attemptId,
         });
-      else reject(new ScanError("server", json?.attemptId ?? attemptId, {
+      else reject(new ScanError(xhr.status === 429 ? "limit" : "server", json?.attemptId ?? attemptId, {
         httpStatus: xhr.status,
         serverMessage: json?.error?.slice(0, 300) ?? null,
       }));
@@ -1194,16 +1196,18 @@ export function BarScanner({
             </div>
           </div>
           <div className="grid gap-2 sm:grid-cols-2">
-            {canRetry && failure !== "few_frames" && (
+            {canRetry && failure !== "few_frames" && failure !== "limit" && (
               <button onClick={retry} className="btn-brand w-full">
                 <RefreshCw className="h-4 w-4" />
                 Try again
               </button>
             )}
-            <button onClick={scanAgain} className="btn-ghost w-full">
-              <Camera className="h-4 w-4" />
-              New capture
-            </button>
+            {failure !== "limit" && (
+              <button onClick={scanAgain} className="btn-ghost w-full">
+                <Camera className="h-4 w-4" />
+                New capture
+              </button>
+            )}
             <Link href="/log" className="btn-ghost w-full">
               Log by hand
             </Link>

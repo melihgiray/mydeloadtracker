@@ -12,6 +12,7 @@ import { parseIntakeTurn, PLAN_INTAKE_TOOL_SCHEMA, resolveInterviewLifts } from 
 import { getExercises, getProfile } from "@/lib/data";
 import type { Units } from "@/lib/types";
 import { createClient } from "@/lib/supabase/server";
+import { AI_LIMIT_MESSAGES, consumeAiRequest } from "@/lib/ai-limit";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -96,6 +97,10 @@ export async function POST(req: Request) {
   try {
     const [profile, library] = await Promise.all([getProfile(supabase), getExercises(supabase)]);
     const units: Units = profile?.units ?? "kg";
+
+    if (!(await consumeAiRequest(supabase, "coach"))) {
+      return NextResponse.json({ error: AI_LIMIT_MESSAGES.coach }, { status: 429 });
+    }
 
     const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
     const startedAt = Date.now();

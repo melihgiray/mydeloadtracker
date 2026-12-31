@@ -3,6 +3,7 @@ const mocks = vi.hoisted(() => ({
   messagesCreate: vi.fn(),
   createPlan: vi.fn(),
   getAthleteLifts: vi.fn(),
+  rpc: vi.fn(),
   library: [
     {
       id: "squat-id",
@@ -66,6 +67,7 @@ vi.mock("@/lib/supabase/server", () => ({
     auth: {
       getUser: vi.fn().mockResolvedValue({ data: { user: { id: "user-id" } } }),
     },
+    rpc: mocks.rpc,
   }),
 }));
 
@@ -132,6 +134,7 @@ beforeEach(() => {
   mocks.createPlan.mockReset();
   mocks.getAthleteLifts.mockReset();
   mocks.createPlan.mockResolvedValue("plan-id");
+  mocks.rpc.mockReset().mockResolvedValue({ data: true, error: null });
   mocks.getAthleteLifts.mockResolvedValue([]);
 });
 
@@ -140,6 +143,26 @@ afterEach(() => {
 });
 
 describe("POST /api/plan validation and regeneration", () => {
+  it("stops at the daily limit before calling the model", async () => {
+    mocks.rpc.mockResolvedValue({ data: false, error: null });
+
+    const response = await POST(request());
+
+    expect(response.status).toBe(429);
+    expect(mocks.messagesCreate).not.toHaveBeenCalled();
+  });
+
+  it("counts a plan that needed a retry as one request", async () => {
+    mocks.messagesCreate
+      .mockResolvedValueOnce({ content: [], usage: { input_tokens: 1, output_tokens: 1 } })
+      .mockResolvedValueOnce(toolResponse(generated("e1")));
+
+    await POST(request());
+
+    expect(mocks.messagesCreate).toHaveBeenCalledTimes(2);
+    expect(mocks.rpc).toHaveBeenCalledTimes(1);
+  });
+
   it("does not invent empty PR history when lift claims are unavailable", async () => {
     const errorLog = vi.spyOn(console, "error").mockImplementation(() => {});
     mocks.getAthleteLifts.mockRejectedValue(new Error("claims unavailable"));

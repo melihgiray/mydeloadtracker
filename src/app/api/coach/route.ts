@@ -5,6 +5,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { AI_LIMIT_MESSAGES, consumeAiRequest } from "@/lib/ai-limit";
 import { COACH_MODEL } from "@/lib/ai-model";
 import {
   LOCAL_MODELS,
@@ -183,6 +184,10 @@ export async function POST(req: Request) {
   const localSystemText = [COACH_INSTRUCTIONS, systemText, selectedWorkoutText]
     .filter(Boolean)
     .join("\n\n");
+  if (!(await consumeAiRequest(supabase, "coach"))) {
+    return NextResponse.json({ error: AI_LIMIT_MESSAGES.coach }, { status: 429 });
+  }
+
   const encoder = new TextEncoder();
 
   /**
