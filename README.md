@@ -6,7 +6,7 @@ An AI strength training coach that tells you when to deload.
 
 **[Try the live app](https://mydeloadtracker.vercel.app)** &nbsp;·&nbsp; **[Open the no signup demo](https://mydeloadtracker.vercel.app/demo)**
 
-![Next.js 14](https://img.shields.io/badge/Next.js_14-000000?logo=nextdotjs&logoColor=white)
+![Next.js 16](https://img.shields.io/badge/Next.js_16-000000?logo=nextdotjs&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?logo=supabase&logoColor=white)
 ![Claude](https://img.shields.io/badge/Claude_API-CC785C?logo=anthropic&logoColor=white)
@@ -53,9 +53,9 @@ This is the phone version of where the whole thing is headed (see the vision bel
 
 The brain of the app is a pure analytics layer in `src/lib/analytics`. Every calculation runs as a plain function over one flat shape, `TrainingSet[]`, with nothing tangled into the UI.
 
-- **Pure, testable functions.** Estimated 1RM (Epley), progression, deload, readiness, standards, and volume are each their own predictable module, all covered by 21 Vitest tests.
+- **Pure, testable functions.** Estimated 1RM (Brzycki), progression, deload, readiness, standards, and volume are each their own predictable module with their own tests. The whole app has more than 500 Vitest tests, run on every pull request.
 - **A readiness model you can see into.** The score comes from a noisy OR over weighted fatigue factors, run as a single scoring step. It's deterministic and explainable on purpose, so you always know why your number changed.
-- **Server first.** Next.js 14 App Router with React Server Components keeps the client bundle small. Data lives in Supabase Postgres behind Row Level Security, so every athlete only ever sees their own training.
+- **Server first.** Next.js 16 App Router with React Server Components keeps the client bundle small. Data lives in Supabase Postgres behind Row Level Security, so every athlete only ever sees their own training.
 - **Reliable vision output.** The bar scanner calls Claude with a forced tool, so the model always hands back clean structured JSON the UI can use directly.
 
 ## The science, and the plan for ML
@@ -66,7 +66,7 @@ Right now it's a deterministic model grounded in current strength and recovery r
 
 ## Tech stack
 
-- **Framework:** Next.js 14 (App Router)
+- **Framework:** Next.js 16 (App Router)
 - **Language:** TypeScript
 - **Styling:** Tailwind CSS
 - **Database and auth:** Supabase (Postgres and Auth, with Row Level Security)
@@ -79,12 +79,12 @@ Right now it's a deterministic model grounded in current strength and recovery r
 
 The web app and the coaching brain are the wedge, not the destination.
 
-Meta recently opened its smart glasses to outside developers, with a toolkit that lets an app read the glasses' camera and audio and pipe it through its own AI. That is the whole game. The endgame is an AI strength coach that lives in your glasses: it sees your bar, logs your set hands free, counts your reps, and talks you through the work in your ear while you lift. A phone photo can read the weight but has to guess the lift. Glasses see the motion, so they just know. That is why the form factor matters, and the bar scanner is the proof that the hard part already works today.
+Meta recently opened its smart glasses to outside developers, with a toolkit that lets an app read the glasses' camera and audio and pipe it through its own AI. That is the whole game. The endgame is an AI strength coach that lives in your glasses: it sees your bar, logs your set hands free, counts your reps, and talks you through the work in your ear while you lift. A phone photo can read the weight but has to guess the lift. Glasses see the motion, so they just know. That is why the form factor matters, and the bar scanner is the phone sized first step. Its accuracy has not been benchmarked yet.
 
 ## Running it locally
 
 ```bash
-git clone https://github.com/melih-cin/mydeloadtracker.git
+git clone https://github.com/melihgiray/mydeloadtracker.git
 cd mydeloadtracker
 npm install
 ```
