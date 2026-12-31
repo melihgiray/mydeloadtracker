@@ -261,3 +261,17 @@ final message event, and wiring it is a separate change.
   worth trimming, unused output tokens are not billed.
 - The `useEffect` exhaustive deps warning in `bar-scanner.tsx:213` predates
   this work and is untouched.
+
+## Daily limits
+
+Every route that calls a model counts one request against the signed-in
+athlete before the call. The defaults are 60 scans, 60 coach messages (coach,
+plan coach and intake share this) and 10 plan runs (generation and weekly
+review share this) per UTC day. They are guesses with room to spare, not
+measured from traffic, and each has an env override in `.env.local.example`.
+
+The count needs migration 0022. Until the founder applies it, requests go
+through uncounted and the server logs `AI limit not enforced`.
+
+The limits are per account, so they do not stop someone who creates many
+accounts. A monthly spend limit in the Anthropic console is the backstop.

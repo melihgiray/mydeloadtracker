@@ -28,6 +28,7 @@ import { buildPlanChatSystem, parseCoachTurn, PLAN_CHAT_TOOL_SCHEMA } from "@/li
 import { previewPlanActions } from "@/lib/plan-action-preview";
 import { getActivePlan } from "@/lib/plans";
 import { createClient } from "@/lib/supabase/server";
+import { AI_LIMIT_MESSAGES, consumeAiRequest } from "@/lib/ai-limit";
 
 export const runtime = "nodejs";
 // A patch is far smaller than a generation, but the Hobby ceiling is still 60s
@@ -130,6 +131,10 @@ export async function POST(req: Request) {
           .map((m) => `${m.muscle}: ${m.status}. ${m.reasons.join(" ")}`);
 
     const system = buildPlanChatSystem(plan, referenced, weakPointSummary);
+
+    if (!(await consumeAiRequest(supabase, "coach"))) {
+      return NextResponse.json({ error: AI_LIMIT_MESSAGES.coach }, { status: 429 });
+    }
 
     const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
     const startedAt = Date.now();

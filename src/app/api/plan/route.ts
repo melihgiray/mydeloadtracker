@@ -45,6 +45,7 @@ import {
 } from "@/lib/plan-validation";
 import { createPlan } from "@/lib/plans";
 import { createClient } from "@/lib/supabase/server";
+import { AI_LIMIT_MESSAGES, consumeAiRequest } from "@/lib/ai-limit";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -270,6 +271,11 @@ export async function POST(req: Request) {
     let retryProblem: string | null = null;
     const startedAt = Date.now();
     const elapsed = () => Date.now() - startedAt;
+
+    // One request, however many candidates it takes to get a valid plan.
+    if (!(await consumeAiRequest(supabase, "plan"))) {
+      return jsonError(AI_LIMIT_MESSAGES.plan, 429);
+    }
 
     while (!generated && candidateCount < MAX_GENERATED_CANDIDATES) {
       // Skip a retry there is no time for. Timing out returns nothing at all,

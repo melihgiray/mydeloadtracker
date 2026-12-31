@@ -8,6 +8,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { AI_LIMIT_MESSAGES, consumeAiRequest } from "@/lib/ai-limit";
 import { getTrainingSets } from "@/lib/data";
 import { SCAN_MODEL, toUsageReport } from "@/lib/ai-model";
 import { MAX_SCAN_FRAMES, evenlySample, type ScanReading } from "@/lib/scan-mapping";
@@ -157,6 +158,13 @@ export async function POST(req: Request) {
       details: { reason: "payload_too_large", encodedCharacters: totalBytes },
     });
     return NextResponse.json({ error: "Images too large.", attemptId }, { status: 413 });
+  }
+
+  if (!(await consumeAiRequest(supabase, "scan"))) {
+    await log("request_rejected", "limit", "failed", {
+      details: { reason: "daily_limit" },
+    });
+    return NextResponse.json({ error: AI_LIMIT_MESSAGES.scan, attemptId }, { status: 429 });
   }
 
   const client = body.client && typeof body.client === "object"

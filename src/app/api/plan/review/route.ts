@@ -39,6 +39,7 @@ import {
 } from "@/lib/plan-review";
 import { getActivePlan } from "@/lib/plans";
 import { createClient } from "@/lib/supabase/server";
+import { AI_LIMIT_MESSAGES, consumeAiRequest } from "@/lib/ai-limit";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -97,6 +98,10 @@ export async function POST() {
       : weakPoints.muscles
           .filter((m) => m.status === "lagging" || m.status === "leading")
           .map((m) => `${m.muscle}: ${m.status}. ${m.reasons.join(" ")}`);
+
+    if (!(await consumeAiRequest(supabase, "plan"))) {
+      return NextResponse.json({ error: AI_LIMIT_MESSAGES.plan }, { status: 429 });
+    }
 
     const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
     const startedAt = Date.now();
